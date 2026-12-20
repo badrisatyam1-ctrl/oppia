@@ -943,16 +943,17 @@ def get_test_suites_affected_by_root_file(
         list(dict). The test suites affected by the root file.
     """
     test_suites_affected: List[GenericTestSuiteDict] = []
+    suites_by_name: dict[str, GenericTestSuiteDict] = {}
     for test_suite in test_suites:
+        # Preserve the first match used by get_test_suite_by_name_from_list.
+        suites_by_name.setdefault(test_suite['name'], test_suite)
         if test_suite['name'] not in test_suites_to_module_mapping:
             test_suites_affected.append(test_suite)
     for (
         test_suite_name,
         test_suite_modules,
     ) in test_suites_to_module_mapping.items():
-        test_suite_by_name = get_test_suite_by_name_from_list(
-            test_suites, test_suite_name
-        )
+        test_suite_by_name = suites_by_name.get(test_suite_name)
         if test_suite_by_name is not None and (
             root_file in test_suite_modules
             or root_file == test_suite_by_name['module']

@@ -402,6 +402,18 @@ class CheckCITestSuitesToRunTests(test_utils.GenericTestBase):
         super().tearDown()
         self.tempdir.cleanup()
 
+    def test_affected_suites_preserve_first_match_and_mapping_order(self) -> None:
+        suites: List[check_ci_test_suites_to_run.GenericTestSuiteDict] = [
+            {'name': 'one', 'module': 'a', 'environment': 'python'},
+            {'name': 'two', 'module': 'b', 'environment': 'python'},
+            {'name': 'one', 'module': 'c', 'environment': 'python'},
+            {'name': 'unmapped', 'module': 'd', 'environment': 'python'},
+        ]
+        affected = check_ci_test_suites_to_run.get_test_suites_affected_by_root_file(
+            'b', {'stale': ['b'], 'two': [], 'one': ['b']}, suites
+        )
+        self.assertEqual(affected, [suites[3], suites[1], suites[0]])
+
     def test_extend_test_suites_without_duplicates(self) -> None:
         test_suites: List[check_ci_test_suites_to_run.GenericTestSuiteDict] = [
             {'name': 'suite1', 'module': 'module1', 'environment': 'python'},
